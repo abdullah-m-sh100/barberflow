@@ -1,18 +1,19 @@
 import Header from '@/components/Header';
-import Hero from '@/components/Hero';
-import ServiceMenu from '@/components/ServiceMenu';
-import Reasons from '@/components/Reasons';
-import { Hours, Footer } from '@/components/HoursAndFooter';
+import Footer from '@/components/Footer';
+import Hero from '@/components/home/Hero';
+import Services from '@/components/home/Services';
+import Why from '@/components/home/Why';
+import Visit from '@/components/home/Visit';
 
 export default function Home() {
   return (
     <>
-      <Header />
+      <Header overlay />
       <main>
         <Hero />
-        <ServiceMenu />
-        <Reasons />
-        <Hours />
+        <Services />
+        <Why />
+        <Visit />
       </main>
       <Footer />
     </>

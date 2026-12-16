@@ -1,47 +1,41 @@
+import { Check } from 'lucide-react';
 import { fmtTime, hourOf } from '@/lib/time';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import Skeleton from '../ui/Skeleton';
 
 const GROUPS = [
-  { name: 'Morning', test: (h) => h < 12 },
-  { name: 'Afternoon', test: (h) => h >= 12 && h < 17 },
-  { name: 'Evening', test: (h) => h >= 17 },
+  { key: 'morning', test: (h) => h < 12 },
+  { key: 'afternoon', test: (h) => h >= 12 && h < 17 },
+  { key: 'evening', test: (h) => h >= 17 },
 ];
 
 export default function TimePicker({ slots, value, onChange }) {
-  if (!slots) {
-    return (
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-        {Array.from({ length: 12 }, (_, i) => <div key={i} className="h-10 animate-pulse rounded-md bg-line/60" />)}
-      </div>
-    );
-  }
-  if (!slots.length) {
-    return (
-      <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-[0.95rem] text-muted">
-        No free times left on this day. Pick another day above.
-      </p>
-    );
-  }
+  const { t } = useI18n();
+  if (!slots) return <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-11" />)}</div>;
+  if (!slots.length) return <p className="rounded-md border border-dashed border-line px-4 py-8 text-center text-muted">{t('book.noTimes')}</p>;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {GROUPS.map((g) => {
         const list = slots.filter((s) => g.test(hourOf(s.startAt)));
         if (!list.length) return null;
         return (
-          <div key={g.name}>
-            <p className="mb-2.5 text-[0.85rem] text-muted">{g.name}</p>
+          <div key={g.key}>
+            <p className="mb-3 text-[0.85rem] text-muted">{t(`book.${g.key}`)}</p>
             <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
               {list.map((s, i) => {
                 const active = value === s.startAt;
                 return (
-                  <li key={s.startAt} className="chip-in" style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}>
+                  <li key={s.startAt} className="animate-rise" style={{ animationDelay: `${Math.min(i, 12) * 22}ms` }}>
                     <button
                       onClick={() => onChange(active ? null : s.startAt)}
                       aria-pressed={active}
-                      className={`h-10 w-full rounded-md border text-[0.9rem] font-medium tabular-nums transition-[background-color,border-color,color,transform] duration-150 active:scale-95 ${
-                        active ? 'border-copper bg-copper text-white' : 'border-line bg-white hover:border-ink/30'
+                      dir="ltr"
+                      className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-sm border text-[0.9rem] font-medium tnum transition-[background-color,border-color,color] duration-150 ${
+                        active ? 'border-brass bg-brass text-charcoal' : 'border-line bg-surface hover:border-control'
                       }`}
                     >
+                      {active && <Check size={14} strokeWidth={3} aria-hidden="true" />}
                       {fmtTime(s.startAt)}
                     </button>
                   </li>
