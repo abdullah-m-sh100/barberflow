@@ -80,3 +80,8 @@
   .reveal { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Closed days on the admin timeline */
+.bf-stripes-faint {
+  background-image: repeating-linear-gradient(-55deg, transparent 0 9px, rgb(255 255 255 / 0.025) 9px 11px);
+}
