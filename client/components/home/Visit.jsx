@@ -25,7 +25,7 @@ export default function Visit() {
             {hours.map((h) => (
               <div key={h.days} className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between">
                 <dt className="text-[1.0625rem] font-medium">{h.days}</dt>
-                <dd dir="ltr" className={`tnum sm:text-end ${h.time.includes(':') ? 'text-cream/80' : 'text-muted'}`}>{h.time}</dd>
+                <dd dir="ltr" className={`tnum rtl:text-right sm:text-end ${h.time.includes(':') ? 'text-cream/80' : 'text-muted'}`}>{h.time}</dd>
               </div>
             ))}
           </dl>
