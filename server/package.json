@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/index.js",
     "start": "node --env-file=.env src/index.js",
-    "seed": "node --env-file=.env src/seed.js"
+    "seed": "node --env-file=.env src/seed.js",
+    "seed:demo": "node --env-file=.env src/seed-demo.js",
+    "seed:demo:reset": "node --env-file=.env src/seed-demo.js --reset"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

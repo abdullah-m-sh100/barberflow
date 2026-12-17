@@ -3,35 +3,22 @@ import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { api } from '@/lib/api';
 import { saveSession } from '@/lib/session';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import Field from './ui/Field';
+import Notice from './ui/Notice';
+import Button from './ui/Button';
 
-function Field({ label, error, trailing, className = '', ...props }) {
-  return (
-    <label className="relative block">
-      <span className="text-[0.85rem] font-medium text-ink-soft">{label}</span>
-      <input
-        {...props}
-        aria-invalid={!!error}
-        className={`${className} mt-1.5 block h-11 w-full rounded-lg border bg-white px-3.5 text-[0.95rem] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted/60 focus:border-ink focus:shadow-[0_0_0_3px_rgb(26_35_50/0.08)] ${
-          error ? 'border-red-400' : 'border-line hover:border-ink/25'
-        }`}
-      />
-      {trailing}
-      {error && <span className="mt-1 block text-[0.8rem] text-red-600">{error}</span>}
-    </label>
-  );
-}
-
-/**
- * Sign in / create account. Used on /login and inline in the booking flow,
- * so a guest never loses the time they picked.
- */
-export default function AuthForm({ initialMode = 'login', onDone, onModeChange, compact = false }) {
+/** Sign in / create account. Used on /login and inside the booking flow. */
+export default function AuthForm({ initialMode = 'login', onDone, onModeChange }) {
+  const { t, serverMsg } = useI18n();
   const [mode, setModeState] = useState(initialMode);
-  const [showPw, setShowPw] = useState(false);
-  const setMode = (m) => { setModeState(m); onModeChange?.(m); };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fields, setFields] = useState({});
+  const [showPw, setShowPw] = useState(false);
+  const isLogin = mode === 'login';
+
+  const setMode = (m) => { setModeState(m); setError(''); setFields({}); onModeChange?.(m); };
 
   async function submit(e) {
     e.preventDefault();
@@ -41,68 +28,53 @@ export default function AuthForm({ initialMode = 'login', onDone, onModeChange, 
     const body = Object.fromEntries(new FormData(e.currentTarget));
     if (!body.phone) delete body.phone;
     try {
-      const data = await api(`/auth/${mode === 'login' ? 'login' : 'register'}`, { method: 'POST', body });
+      const data = await api(`/auth/${isLogin ? 'login' : 'register'}`, { method: 'POST', body });
       saveSession(data);
       onDone?.(data.user);
     } catch (err) {
-      setError(err.message);
-      setFields(Object.fromEntries(Object.entries(err.fields || {}).map(([k, v]) => [k, v[0]])));
+      setError(serverMsg(err.message));
+      setFields(Object.fromEntries(Object.entries(err.fields || {}).map(([k, v]) => [k, serverMsg(v[0])])));
     } finally {
       setBusy(false);
     }
   }
 
-  const isLogin = mode === 'login';
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      {!isLogin && (
-        <Field label="Full name" name="name" autoComplete="name" required error={fields.name} />
-      )}
-      <Field label="Email" name="email" type="email" autoComplete="email" required error={fields.email} />
-      {!isLogin && (
-        <Field label="Phone (optional)" name="phone" type="tel" autoComplete="tel" placeholder="07X XXX XXXX" error={fields.phone} />
-      )}
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      {!isLogin && <Field label={t('auth.name')} name="name" autoComplete="name" required error={fields.name} />}
+      <Field label={t('auth.email')} name="email" type="email" dir="ltr" autoComplete="email" required error={fields.email} inputClassName="text-start rtl:text-right" />
+      {!isLogin && <Field label={t('auth.phone')} name="phone" type="tel" dir="ltr" autoComplete="tel" placeholder="07X XXX XXXX" error={fields.phone} inputClassName="rtl:text-right" />}
       <Field
-        label="Password"
+        label={t('auth.password')}
         name="password"
         type={showPw ? 'text' : 'password'}
-        className="pr-11"
         autoComplete={isLogin ? 'current-password' : 'new-password'}
-        placeholder={isLogin ? '' : 'At least 8 characters'}
+        placeholder={isLogin ? '' : t('auth.passwordHint')}
         required
         error={fields.password}
+        inputClassName="pe-12"
         trailing={
           <button
             type="button"
             onClick={() => setShowPw((v) => !v)}
-            aria-label={showPw ? 'Hide password' : 'Show password'}
-            className="absolute right-1.5 top-[1.95rem] grid size-8 place-items-center rounded-md text-muted transition-colors hover:text-ink"
+            aria-label={showPw ? t('auth.hide') : t('auth.show')}
+            className="absolute end-1.5 top-[2.15rem] grid size-9 place-items-center rounded-sm text-muted transition-colors hover:text-cream"
           >
-            {showPw ? <EyeOff size={17} strokeWidth={1.75} /> : <Eye size={17} strokeWidth={1.75} />}
+            {showPw ? <EyeOff size={18} strokeWidth={1.6} /> : <Eye size={18} strokeWidth={1.6} />}
           </button>
         }
       />
 
-      {error && !Object.keys(fields).length && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[0.88rem] text-red-700">{error}</p>
-      )}
+      {error && !Object.keys(fields).length && <Notice tone="error">{error}</Notice>}
 
-      <button
-        type="submit"
-        disabled={busy}
-        className={`h-11 w-full rounded-lg bg-ink font-medium text-white transition-[background-color,transform] duration-200 hover:bg-ink-soft active:scale-[0.99] disabled:opacity-60 ${compact ? '' : 'mt-2'}`}
-      >
-        {busy ? 'One moment…' : isLogin ? 'Sign in' : 'Create account'}
-      </button>
+      <Button type="submit" size="lg" disabled={busy} className="mt-2 w-full">
+        {busy ? t('auth.busy') : isLogin ? t('auth.submitLogin') : t('auth.submitRegister')}
+      </Button>
 
-      <p className="text-center text-[0.88rem] text-muted">
-        {isLogin ? 'New here?' : 'Already have an account?'}{' '}
-        <button
-          type="button"
-          onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(''); setFields({}); }}
-          className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-        >
-          {isLogin ? 'Create an account' : 'Sign in'}
+      <p className="text-center text-[0.9rem] text-muted">
+        {isLogin ? t('auth.newHere') : t('auth.haveAccount')}{' '}
+        <button type="button" onClick={() => setMode(isLogin ? 'register' : 'login')} className="font-medium text-brass underline decoration-brass/40 underline-offset-4 hover:decoration-brass">
+          {isLogin ? t('auth.toRegister') : t('auth.toLogin')}
         </button>
       </p>
     </form>

@@ -5,7 +5,10 @@ import { Clock, CalendarDays, Scissors } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { SERVICES } from '@/lib/services';
-import { fmtDay, fmtTime, shopDateStr, dateFromStr } from '@/lib/time';
+import { fmtTime, shopDateStr, dateFromStr } from '@/lib/time';
+import { useI18n } from '@/lib/i18n/I18nProvider';
+import Button from '../ui/Button';
+import Notice from '../ui/Notice';
 import Step from './Step';
 import ServicePicker from './ServicePicker';
 import DayPicker from './DayPicker';
@@ -13,22 +16,16 @@ import TimePicker from './TimePicker';
 import AuthDialog from './AuthDialog';
 import Success from './Success';
 
-const monthsLabel = (days) => {
-  if (!days?.length) return '';
-  const f = (s) => dateFromStr(s).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
-  const a = f(days[0].date);
-  const b = f(days[days.length - 1].date);
-  return a === b ? a : `${a} – ${b}`;
-};
-
 export default function BookingFlow() {
+  const { t, fmt, serverMsg } = useI18n();
   const params = useSearchParams();
   const router = useRouter();
   const { session } = useSession();
 
   const initialService = SERVICES.some((s) => s.key === params.get('service')) ? params.get('service') : 'haircut';
-  // "HH:mm" today, from the landing page card. Read once: the URL is rewritten below.
+  // "HH:mm" today, from the home page card. Read once: the URL is rewritten below.
   const wantedTime = useRef(params.get('time')).current;
+  const wantedDate = useRef(params.get('date')).current;
 
   const [service, setService] = useState(initialService);
   const [days, setDays] = useState(null);
@@ -40,12 +37,14 @@ export default function BookingFlow() {
   const [authOpen, setAuthOpen] = useState(false);
   const [booked, setBooked] = useState(null);
   const todayStr = useMemo(() => shopDateStr(), []);
+  const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(wantedDate ?? '') ? wantedDate : todayStr;
   const timeRef = useRef(null);
   const consumedWanted = useRef(false);
 
   const current = SERVICES.find((s) => s.key === service);
+  const serviceName = t(`services.${service}.name`);
+  const price = t('units.jod', { n: current.price });
 
-  // Keep the URL shareable and in sync with the chosen service.
   useEffect(() => {
     router.replace(`/book?service=${service}`, { scroll: false });
   }, [service, router]);
@@ -60,13 +59,13 @@ export default function BookingFlow() {
         setDays(days);
         setDate((prev) => {
           if (prev && days.some((d) => d.date === prev && d.available)) return prev;
-          if (wantedTime && !consumedWanted.current && days[0]?.date === todayStr && days[0].available) return todayStr;
+          if (wantedTime && !consumedWanted.current && days.some((d) => d.date === targetDate && d.available)) return targetDate;
           return days.find((d) => d.available)?.date ?? null;
         });
       })
       .catch((e) => e.name !== 'AbortError' && setError(e.message));
     return () => ctrl.abort();
-  }, [service, todayStr, wantedTime]);
+  }, [service, targetDate, wantedTime]);
 
   // 2) Times for the chosen day.
   const loadSlots = useCallback(
@@ -78,7 +77,7 @@ export default function BookingFlow() {
           setSlots(slots);
           setSlot((prev) => {
             if (prev && slots.some((s) => s.startAt === prev)) return prev;
-            if (wantedTime && !consumedWanted.current && date === todayStr) {
+            if (wantedTime && !consumedWanted.current && date === targetDate) {
               consumedWanted.current = true;
               return slots.find((s) => fmtTime(s.startAt) === wantedTime)?.startAt ?? null;
             }
@@ -87,7 +86,7 @@ export default function BookingFlow() {
         })
         .catch((e) => e.name !== 'AbortError' && setError(e.message));
     },
-    [date, service, todayStr, wantedTime]
+    [date, service, targetDate, wantedTime]
   );
 
   useEffect(() => {
@@ -100,7 +99,6 @@ export default function BookingFlow() {
     setDate(d);
     setSlot(null);
     setError('');
-    // On phones the times sit below the fold; bring them up.
     if (window.matchMedia('(max-width: 1023px)').matches) {
       requestAnimationFrame(() => timeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
@@ -129,128 +127,89 @@ export default function BookingFlow() {
   }
 
   if (booked) {
-    return (
-      <Success
-        booking={booked}
-        email={session?.user?.email}
-        onAnother={() => { setBooked(null); setSlot(null); loadSlots(); }}
-      />
-    );
+    return <Success booking={booked} email={session?.user?.email} onAnother={() => { setBooked(null); setSlot(null); loadSlots(); }} />;
   }
 
-  const summaryText = chosen
-    ? `${current.name} on ${fmtDay(chosen.startAt)} at ${fmtTime(chosen.startAt)}`
+  const summaryText = chosen ? t('book.summaryLine', { service: serviceName, day: fmt.day(chosen.startAt), time: fmtTime(chosen.startAt) }) : '';
+  const months = days?.length
+    ? [...new Set([days[0], days[days.length - 1]].map((d) => fmt.month(dateFromStr(d.date))))].join(' – ')
     : '';
+  const errorText = error && serverMsg(error);
 
   return (
     <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
       <div className="min-w-0 lg:col-span-8">
-        <h1 className="font-display text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Book a time</h1>
-        <p className="mt-3 max-w-lg text-[1.02rem] leading-relaxed text-muted">
-          Only real openings are shown. They change with the service you pick, because a beard
-          trim needs a longer gap in the barber's day.
-        </p>
+        <h1 className="font-display text-[2.5rem] font-[450] leading-[1.1] sm:text-[3.25rem]">{t('book.title')}</h1>
+        <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-muted">{t('book.intro')}</p>
 
-        <div className="mt-10 space-y-10">
-          <Step n={1} title="Service" done>
+        <div className="mt-12 space-y-10">
+          <Step n={1} title={t('book.stepService')} done>
             <ServicePicker value={service} onChange={(k) => { setService(k); setSlot(null); }} />
           </Step>
 
-          <Step n={2} title="Day" done={!!date} aside={<span className="text-[0.88rem] text-muted">{monthsLabel(days)}</span>}>
+          <Step n={2} title={t('book.stepDay')} done={!!date} aside={<span className="text-[0.88rem] text-muted">{months}</span>}>
             <DayPicker days={days} value={date} onChange={pickDate} todayStr={todayStr} />
-            {days && !days.some((d) => d.available) && (
-              <p className="mt-4 text-[0.95rem] text-muted">The next two weeks are fully booked. Call the shop to join the waiting list.</p>
-            )}
+            {days && !days.some((d) => d.available) && <p className="mt-4 text-[0.95rem] text-muted">{t('book.allFull')}</p>}
           </Step>
 
           <div ref={timeRef} className="scroll-mt-24">
-            <Step
-              n={3}
-              title="Time"
-              done={!!slot}
-              aside={date && <span className="text-[0.88rem] text-muted">{fmtDay(dateFromStr(date))}</span>}
-            >
-              {date ? (
-                <TimePicker slots={slots} value={slot} onChange={setSlot} />
-              ) : (
-                <p className="text-[0.95rem] text-muted">Pick a day to see its times.</p>
-              )}
+            <Step n={3} title={t('book.stepTime')} done={!!slot} aside={date && <span className="text-[0.88rem] text-muted">{fmt.day(dateFromStr(date))}</span>}>
+              {date ? <TimePicker slots={slots} value={slot} onChange={setSlot} /> : <p className="text-[0.95rem] text-muted">{t('book.pickDayFirst')}</p>}
             </Step>
           </div>
         </div>
       </div>
 
-      {/* Summary: sticky card on desktop, bottom bar on phones. */}
+      {/* Summary: sticky panel on desktop, bottom bar on phones. */}
       <aside className="lg:col-span-4">
-        <div className="hidden rounded-xl border border-line bg-white p-6 shadow-soft lg:sticky lg:top-24 lg:block">
-          <p className="font-display text-lg font-semibold tracking-tight">Your booking</p>
-          <ul className="mt-5 space-y-3.5 text-[0.93rem]">
-            <SummaryRow icon={Scissors} label={`${current.name}, ${current.durationMin} min`} />
-            <SummaryRow icon={CalendarDays} label={date ? fmtDay(dateFromStr(date)) : 'Pick a day'} muted={!date} />
+        <div className="hidden rounded-lg border border-line bg-surface p-6 lg:sticky lg:top-24 lg:block">
+          <p className="font-display text-[1.35rem]">{t('book.summary')}</p>
+          <ul className="mt-6 space-y-4 text-[0.94rem]">
+            <SummaryRow icon={Scissors} label={`${serviceName} · ${t('units.min', { n: current.durationMin })}`} />
+            <SummaryRow icon={CalendarDays} label={date ? fmt.day(dateFromStr(date)) : t('book.pickDay')} muted={!date} />
             <SummaryRow
               icon={Clock}
-              label={chosen ? `${fmtTime(chosen.startAt)} – ${fmtTime(chosen.endAt)}` : 'Pick a time'}
+              label={chosen ? <span dir="ltr" className="tnum">{fmtTime(chosen.startAt)} – {fmtTime(chosen.endAt)}</span> : t('book.pickTime')}
               muted={!chosen}
             />
           </ul>
           <div className="mt-6 flex items-baseline justify-between border-t border-line pt-5">
-            <span className="text-[0.9rem] text-muted">Pay at the shop</span>
-            <span className="font-display text-2xl font-semibold tabular-nums">{current.price} JOD</span>
+            <span className="text-[0.9rem] text-muted">{t('book.payAtShop')}</span>
+            <span className="font-display text-[1.75rem] tnum text-brass">{price}</span>
           </div>
-          {error && <ErrorNote>{error}</ErrorNote>}
-          <ConfirmButton disabled={!chosen || busy} busy={busy} onClick={() => confirm()} className="mt-5 w-full" />
-          <p className="mt-3 text-center text-[0.8rem] text-muted">Free to cancel until 1 hour before.</p>
+          {errorText && <Notice tone="error" className="mt-5">{errorText}</Notice>}
+          <Button size="lg" disabled={!chosen || busy} onClick={() => confirm()} className="mt-5 w-full">
+            {busy ? t('book.confirming') : t('book.confirm')}
+          </Button>
+          <p className="mt-3 text-center text-[0.8rem] text-muted">{t('book.cancelNote')}</p>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
-          {error && <ErrorNote className="mb-3 mt-0">{error}</ErrorNote>}
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-charcoal/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+          {errorText && <Notice tone="error" className="mb-3">{errorText}</Notice>}
           <div className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[0.95rem] font-medium">
-                {chosen ? `${fmtTime(chosen.startAt)}, ${fmtDay(chosen.startAt).split(' ').slice(0, 2).join(' ')}` : current.name}
+                {chosen ? <><span dir="ltr" className="tnum">{fmtTime(chosen.startAt)}</span> · {fmt.dayShort(chosen.startAt)}</> : serviceName}
               </p>
-              <p className="text-[0.8rem] text-muted">{chosen ? `${current.name}, ${current.price} JOD` : 'Pick a day and time'}</p>
+              <p className="truncate text-[0.8rem] text-muted">{chosen ? `${serviceName} · ${price}` : `${t('book.pickDay')} · ${t('book.pickTime')}`}</p>
             </div>
-            <ConfirmButton disabled={!chosen || busy} busy={busy} onClick={() => confirm()} short />
+            <Button disabled={!chosen || busy} onClick={() => confirm()} className="h-12">
+              {busy ? t('book.confirming') : t('book.confirmShort')}
+            </Button>
           </div>
         </div>
       </aside>
 
-      <AuthDialog
-        open={authOpen}
-        summary={summaryText}
-        onClose={() => setAuthOpen(false)}
-        onDone={() => { setAuthOpen(false); confirm(true); }}
-      />
+      <AuthDialog open={authOpen} summary={summaryText} onClose={() => setAuthOpen(false)} onDone={() => { setAuthOpen(false); confirm(true); }} />
     </div>
   );
 }
 
 function SummaryRow({ icon: Icon, label, muted }) {
   return (
-    <li className={`flex items-center gap-3 ${muted ? 'text-muted' : 'text-ink'}`}>
-      <Icon size={17} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden="true" />
+    <li className={`flex items-center gap-3 ${muted ? 'text-muted' : 'text-cream'}`}>
+      <Icon size={17} strokeWidth={1.5} className="shrink-0 text-brass/80" aria-hidden="true" />
       {label}
     </li>
-  );
-}
-
-function ConfirmButton({ disabled, busy, onClick, short, className = '' }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`h-12 shrink-0 rounded-lg bg-copper px-6 font-medium text-white shadow-[0_8px_20px_-10px_rgb(201_123_61/0.9)] transition-[background-color,box-shadow,transform,opacity] duration-200 hover:bg-copper-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-ink/45 disabled:shadow-none ${className}`}
-    >
-      {busy ? 'Booking…' : short ? 'Confirm' : 'Confirm booking'}
-    </button>
-  );
-}
-
-function ErrorNote({ children, className = 'mt-5' }) {
-  return (
-    <p role="alert" className={`rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-[0.86rem] leading-snug text-red-700 ${className}`}>
-      {children}
-    </p>
   );
 }
