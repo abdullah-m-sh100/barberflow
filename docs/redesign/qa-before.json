@@ -1,0 +1,298 @@
+[
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 320,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 375,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 390,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": [],
+    "screenshot": "screenshots/before/home-en-390.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 768,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 1024,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 1280,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 1440,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": [],
+    "screenshot": "screenshots/before/home-en-1440.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/",
+    "width": 1920,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 320,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 375,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 390,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": [],
+    "screenshot": "screenshots/before/book-en-390.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 768,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 1024,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 1280,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 1440,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": [],
+    "screenshot": "screenshots/before/book-en-1440.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/book",
+    "width": 1920,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/book",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 320,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 375,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 390,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": [],
+    "screenshot": "screenshots/before/login-en-390.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 768,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 1024,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 1280,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 1440,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": [],
+    "screenshot": "screenshots/before/login-en-1440.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/login",
+    "width": 1920,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/login",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 320,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 375,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 390,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": [],
+    "screenshot": "screenshots/before/bookings-en-390.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 768,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 1024,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 1280,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": []
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 1440,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": [],
+    "screenshot": "screenshots/before/bookings-en-1440.jpg"
+  },
+  {
+    "lang": "en",
+    "page": "/bookings",
+    "width": 1920,
+    "overflowPx": 0,
+    "dir": "ltr",
+    "landedOn": "/bookings",
+    "errors": []
+  }
+]
