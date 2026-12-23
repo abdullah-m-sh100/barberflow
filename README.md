@@ -1,13 +1,33 @@
-# BarberFlow — Book your cut in seconds
+# BarberFlow
 
-MERN booking app for a single-chair barbershop.
+Full-stack booking app for a single-chair barbershop. Customers see only the times that are really free and book in a few taps. The barber runs the week from an admin dashboard. English and Arabic.
 
-```
-server/   Express 5 + Mongoose + JWT + Nodemailer
-client/   Next.js 15 (App Router) + Tailwind v4 + Lucide
-```
+![BarberFlow home page](docs/screenshots/home.jpg)
 
-## Run it
+## Features
+
+- **Live availability:** open times are calculated from working hours, service length and existing bookings.
+- **No double booking:** a unique MongoDB index rejects overlapping bookings, even when two requests arrive together.
+- **Customer accounts:** sign up, book, see upcoming and past visits, and cancel up to 1 hour before.
+- **Admin dashboard:** weekly timeline, booking status, revenue and chair hours, working hours and holidays.
+- **Email notices:** sent when a booking is made or cancelled.
+- **Two languages:** English and Arabic, with full right-to-left layout.
+
+| Booking | Admin dashboard |
+|---|---|
+| ![Booking page](docs/screenshots/book.jpg) | ![Admin dashboard](docs/screenshots/admin.jpg) |
+
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| `client/` | Next.js 15 (App Router), Tailwind CSS 4, Lucide |
+| `server/` | Node.js, Express 5, Mongoose, JWT, Zod, Nodemailer |
+| Database | MongoDB |
+
+## Run it locally
+
+You need Node.js and a local MongoDB.
 
 ```bash
 cd server && cp .env.example .env && npm install && npm run seed && npm run dev   # :4000
@@ -53,3 +73,7 @@ Each booking stores the 5-minute grid cells it covers (`blocks`). A **unique mul
 | PUT / DELETE | `/api/admin/availability/overrides/:date` | admin | Holiday or special hours |
 
 All times are shop-local (`SHOP_TIMEZONE`, default Asia/Amman).
+
+## Author
+
+Abdullah Abu Shamla · [Portfolio](https://abdullahdev-dusky.vercel.app/)
