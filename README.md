@@ -74,6 +74,11 @@ Each booking stores the 5-minute grid cells it covers (`blocks`). A **unique mul
 
 All times are shop-local (`SHOP_TIMEZONE`, default Asia/Amman).
 
+## Deploy
+
+- **API (Render):** `render.yaml` describes the service. Create a Blueprint from this repository and enter `MONGO_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` when asked. The first start adds the weekly hours and the admin account.
+- **Client (Vercel):** set the root directory to `client` and `NEXT_PUBLIC_API_URL` to the API address followed by `/api`.
+
 ## Author
 
 Abdullah Abu Shamla · [Portfolio](https://abdullahdev-dusky.vercel.app/)
